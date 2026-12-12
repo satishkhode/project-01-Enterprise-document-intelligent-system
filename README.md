@@ -152,6 +152,27 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
 
 Open [http://127.0.0.1:8080](http://127.0.0.1:8080). To run the separate [Streamlit downloader](#run-the-standalone-streamlit-downloader), use the same Streamlit command after activating the macOS environment.
 
+## Production browser login on a single VM
+
+Set `APP_ENV=production`, `AUTH_MODE=sqlite` and `PUBLIC_ORIGIN=https://edis.example.com`
+using your actual domain on port 443. Inject the provider credentials and a random
+`SIGNUP_CODE` through the deployment secret store. Generate the code privately with
+`python -c "import secrets; print(secrets.token_urlsafe(32))"`. Share it only with
+invited users. The code is reusable. Rotate it and restart the app to stop further
+registrations with the old code. Existing users sign in with their username and password.
+
+Run one worker. Mount persistent storage at `/app/output` writable by UID 10001
+and back it up, including the account database. Keep port 8080 private. Terminate TLS
+at the reverse proxy, preserve the original Host, and overwrite incoming forwarded
+headers with the actual client address and HTTPS scheme. Set `FORWARDED_ALLOW_IPS`
+to the trusted proxy peer address seen by Uvicorn. Avoid wildcard trust.
+See [Uvicorn proxy settings](https://uvicorn.dev/settings/).
+
+Only the GET health probe at `/api/health` may use internal HTTP in this mode.
+Browser writes must include the configured Origin. Verify signup, logout and login
+through the actual HTTPS endpoint before inviting users. For separate API clients
+using externally issued bearer tokens, `AUTH_MODE=jwt` remains available.
+
 ## Planned AWS ETL Pipeline
 
 EventBridge Scheduler triggers recurring runs. For an on-demand run, start the state machine manually with the publishers and document count. The pipeline runs independently of the EDIS app and has no Streamlit dependency.

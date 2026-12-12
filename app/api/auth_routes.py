@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import secrets
 from typing import Annotated, Literal
 
 from email_validator import EmailNotValidError, validate_email
@@ -47,9 +48,15 @@ def login_response(request: Request, accounts: AccountStore, owner: str) -> Resp
 def signup(
     request: Request, accounts: Accounts, username: Annotated[str, Form()], password: Annotated[str, Form()],
     name: Annotated[str, Form(max_length=100)], email: Annotated[str, Form()] = "",
+    signup_code: Annotated[str, Form()] = "",
 ) -> Response:
     """Creates an account and starts its browser session."""
     request.app.state.portal.request_limits.auth(request.client.host if request.client else "unknown")
+    settings = request.app.state.settings
+    if settings.app_env == "production" and not secrets.compare_digest(
+        signup_code.encode(), settings.signup_code.encode()
+    ):
+        raise HTTPException(403, "A valid invitation code is required.")
     username = username.strip().lower()
     if not USERNAME.fullmatch(username):
         raise HTTPException(422, "Use 3–32 letters, numbers, underscores or hyphens for your username.")

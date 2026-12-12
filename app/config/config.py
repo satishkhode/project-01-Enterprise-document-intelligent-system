@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from math import isfinite
 from pathlib import Path
@@ -16,6 +17,8 @@ class Settings:
     """Typed application configuration and validation."""
     app_env: str = "development"
     auth_mode: str = "sqlite"
+    public_origin: str = ""
+    signup_code: str = field(default="", repr=False)
     jwt_secret: str = field(default="", repr=False)
     jwt_issuer: str = "enterprise-document-intelligence-system"
     jwt_audience: str = "edis-api"
@@ -91,6 +94,8 @@ class Settings:
         return cls(
             app_env=os.getenv("APP_ENV", cls.app_env).lower(),
             auth_mode=os.getenv("AUTH_MODE", cls.auth_mode).lower(),
+            public_origin=os.getenv("PUBLIC_ORIGIN", "").strip().lower().rstrip("/"),
+            signup_code=os.getenv("SIGNUP_CODE", "").strip(),
             jwt_secret=os.getenv("JWT_SECRET", ""),
             jwt_issuer=os.getenv("JWT_ISSUER", cls.jwt_issuer),
             jwt_audience=os.getenv("JWT_AUDIENCE", cls.jwt_audience),
@@ -158,8 +163,14 @@ class Settings:
             raise ValueError("APP_ENV must be development, test or production")
         if self.auth_mode not in ("sqlite", "local", "jwt"):
             raise ValueError("AUTH_MODE must be sqlite, local or jwt")
-        if self.app_env == "production" and self.auth_mode != "jwt":
-            raise ValueError("Production requires AUTH_MODE=jwt")
+        if self.app_env == "production":
+            if self.auth_mode == "local":
+                raise ValueError("Production requires authenticated access")
+            if self.auth_mode == "sqlite":
+                if not re.fullmatch(r"https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", self.public_origin):
+                    raise ValueError("PUBLIC_ORIGIN must be an HTTPS domain without a path or port")
+                if len(self.signup_code.strip()) < 32:
+                    raise ValueError("SIGNUP_CODE must be at least 32 characters for production signup")
         if self.auth_mode == "jwt" and len(self.jwt_secret) < 32:
             raise ValueError("JWT_SECRET must be at least 32 characters in jwt mode")
         if self.llm_provider not in ("google", "groq", "openai"):

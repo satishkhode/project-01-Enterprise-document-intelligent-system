@@ -194,10 +194,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/login", include_in_schema=False, response_model=None)
     @app.get("/signup", include_in_schema=False, response_model=None)
-    def account_page(request: Request) -> FileResponse | RedirectResponse:
+    def account_page(request: Request) -> FileResponse | RedirectResponse | HTMLResponse:
         """Serves the login or signup page."""
         if accounts is None or accounts.session_owner(request.cookies.get(LOGIN_COOKIE)):
             return RedirectResponse("/workspace", headers={"Cache-Control": "no-store"})
+        if conf.app_env == "production" and request.url.path == "/signup":
+            html = (UI / "account.html").read_text(encoding="utf-8")
+            return HTMLResponse(html.replace("<!-- invitation -->", (
+                '<label for="signup-code">Invitation code</label>'
+                '<input id="signup-code" name="signup_code" type="password" required autocomplete="off">'
+            )), headers={"Cache-Control": "no-store"})
         return FileResponse(UI / "account.html", headers={"Cache-Control": "no-store"})
 
     @app.exception_handler(StarletteHTTPException)
@@ -240,10 +246,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             try:
                 origin = request.headers.get("origin")
                 expected_origin = f"{request.url.scheme}://{request.url.netloc}"
-                if accounts is not None and request.method in ("POST", "PUT", "DELETE") and origin and origin != expected_origin:
+                writing = request.method not in ("GET", "HEAD", "OPTIONS")
+                if accounts is not None and conf.app_env == "production":
+                    probe = request.method == "GET" and request.url.path == "/api/health"
+                    if not probe and expected_origin != conf.public_origin:
+                        raise StarletteHTTPException(status_code=403, detail="Use the configured HTTPS domain.")
+                    if writing and origin != conf.public_origin:
+                        raise StarletteHTTPException(status_code=403, detail="Use EDIS from the same origin.")
+                elif accounts is not None and writing and origin and origin != expected_origin:
                     raise StarletteHTTPException(status_code=403, detail="Use EDIS from the same origin.")
-                else:
-                    response = await call_next(request)
+                response = await call_next(request)
             except StarletteHTTPException as error:
                 response = await log_http_exception(request, error)
             except Exception as error:
@@ -276,6 +288,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             response.headers["X-Request-ID"] = cid
             response.headers["X-Content-Type-Options"] = "nosniff"
+            if conf.app_env == "production" and request.url.scheme == "https":
+                response.headers["Strict-Transport-Security"] = "max-age=31536000"
+                response.headers["X-Frame-Options"] = "SAMEORIGIN"
+                response.headers["Referrer-Policy"] = "same-origin"
             if request.url.path.startswith("/api/auth/"):
                 response.headers["Cache-Control"] = "no-store"
             return response

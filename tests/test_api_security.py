@@ -260,6 +260,46 @@ def test_source_page_preview_is_owner_scoped(build_app, tmp_path):
         assert alice.get(url).status_code == 404
 
 
+def test_production_browser_settings():
+    settings = Settings(app_env="production", groq_api_key="test", huggingface_token="test")
+    with pytest.raises(ValueError, match="authenticated"):
+        replace(settings, auth_mode="local").validate()
+    for origin in ("", "http://edis.example", "https://edis.example/path", "https://user@edis.example"):
+        with pytest.raises(ValueError, match="PUBLIC_ORIGIN"):
+            replace(settings, public_origin=origin).validate()
+    with pytest.raises(ValueError, match="SIGNUP_CODE"):
+        replace(settings, public_origin="https://edis.example").validate()
+
+
+def test_production_browser_flow(build_app):
+    origin = "https://edis.example"
+    code = "test-invitation-" * 3
+    app = build_app(app_env="production", public_origin=origin, signup_code=code)
+    assert code not in repr(app.state.settings)
+    with TestClient(app, base_url=origin) as client:
+        assert client.get("http://localhost/api/health").status_code == 200
+        assert client.get("http://edis.example/login").status_code == 403
+        assert client.get("https://other.example/login").status_code == 403
+        page = client.get("/signup")
+        assert 'name="signup_code"' in page.text and code not in page.text
+        assert "Strict-Transport-Security" in page.headers
+        assert client.get("/api/sessions").status_code == 401
+        form = dict(username="alice", password=PASSWORD, name="Alice")
+        assert client.post("/api/auth/signup", data=form).status_code == 403
+        client.headers["Origin"] = origin
+        assert client.post("/api/auth/signup", data=form).status_code == 403
+        response = client.post("/api/auth/signup", data={**form, "signup_code": code})
+        assert response.status_code == 204
+        for flag in ("secure", "httponly", "samesite=strict"):
+            assert flag in response.headers["set-cookie"].lower()
+        assert client.post("/api/sessions", headers={"Origin": "https://other.example"}).status_code == 403
+        assert client.post("/api/sessions").status_code == 201
+        assert client.post("/api/auth/logout").status_code == 204
+        assert client.get("/api/sessions").status_code == 401
+        assert client.post("/api/auth/login", data=form).status_code == 204
+        assert len(client.get("/api/sessions").json()["sessions"]) == 1
+
+
 def test_valid_jwt_required_for_protected_api(build_app):
     secret = "test-secret-not-used-in-production" * 2
     app = build_app(app_env="production", auth_mode="jwt", jwt_secret=secret)
