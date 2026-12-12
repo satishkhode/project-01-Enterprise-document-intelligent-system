@@ -14,6 +14,24 @@ from app.utils.provider_errors import provider_failure
 
 
 class ModelProviderConfigTests(unittest.TestCase):
+    def test_missing_default_credentials_are_reported_together(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(ValueError, "GROQ_API_KEY.*HF_TOKEN"):
+                Settings.from_env()
+
+    def test_blank_embedding_settings_use_defaults_and_token_alias(self):
+        environment = {
+            "GROQ_API_KEY": "private-key",
+            "EMBEDDING_PROVIDER": " ",
+            "HF_TOKEN": " ",
+            "HUGGINGFACEHUB_API_TOKEN": "private-token",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            settings = Settings.from_env()
+        self.assertEqual(settings.embedding_provider, "huggingface")
+        self.assertEqual(settings.huggingface_token, "private-token")
+        self.assertNotIn("private-", repr(settings))
+
     def test_defaults_chat_and_analysis_to_groq_even_with_other_keys(self):
         environment = {
             "OPENAI_API_KEY": "test-openai-key",

@@ -91,7 +91,9 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-With the default setup, enter `OPENAI_API_KEY` for chat, analysis, and comparison, and `HF_TOKEN` for Hugging Face embeddings. Groq or Gemini can also be selected through [Configure the language model](#configure-the-language-model).
+With the default setup, enter `GROQ_API_KEY` for chat, analysis, and comparison, and `HF_TOKEN` for Hugging Face embeddings. OpenAI or Gemini can also be selected through [Configure the language model](#configure-the-language-model).
+
+Run `python -m app.config` in the activated environment to check local settings before startup. This checks for missing credentials without contacting providers. Restart the app after editing `.env`.
 
 ### 5. Start the app
 
@@ -142,7 +144,7 @@ test -f .env || cp .env.example .env
 open -e .env
 ```
 
-Set `OPENAI_API_KEY` and `HF_TOKEN` for the default setup, or see [Configure the language model](#configure-the-language-model) for Groq and Gemini. Save the file, then start the app from the project root.
+Set `GROQ_API_KEY` and `HF_TOKEN` for the default setup, or see [Configure the language model](#configure-the-language-model) for OpenAI and Gemini. Save the file, then start the app from the project root.
 
 ```sh
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
@@ -186,7 +188,7 @@ Each publisher branch downloads source files into the `raw/` prefix and writes v
 | --- | --- | --- |
 | UI Layer | ✅ | HTML, CSS, and JavaScript. Login, signup, and workspace UI with a collapsible, draggable-width sidebar. |
 | API Layer | ✅ | FastAPI endpoints for upload, chat, analysis, comparison, review, and health checks. |
-| AI Layer | ✅ | LangChain and LangGraph workflows. OpenAI is the default provider for chat, analysis, and comparison. Groq and Gemini can be selected through `.env`. |
+| AI Layer | ✅ | LangChain and LangGraph workflows. Groq is the default provider for chat, analysis, and comparison. OpenAI and Gemini can be selected through `.env`. |
 | Data Layer | ✅ | Chroma vector index, SQLite for accounts, and local JSON storage for chat history and review decisions. |
 | Cloud / Deployment Layer | ⏳ | A Dockerfile is available. The container build is unverified, and the AWS ECS Fargate deployment workflow is pending. |
 | Monitoring / Tracing Layer | ✅ | `structlog` JSONL logs, request IDs, and LangSmith traces. Infrastructure dashboards and alerts are pending. |
@@ -274,7 +276,7 @@ The local MiniLM cross-encoder runs on CPU and caches its model under the config
 
 Run the commands below from the project folder after completing the local setup for [Windows](#run-edis-locally-on-windows) or [macOS](#run-edis-locally-on-macos).
 
-Add the API key for each provider you select. OpenAI is the default for document chat, analysis, and comparison. Set `LLM_PROVIDER` to change the provider for analysis and comparison, or `CHAT_LLM_PROVIDER` to override chat separately. Each model variable is optional and accepts a model ID supported by the selected provider.
+Add the API key for each provider you select. Groq is the default for document chat, analysis, and comparison. Set `LLM_PROVIDER` to change the provider for analysis and comparison, or `CHAT_LLM_PROVIDER` to override chat separately. Each model variable is optional and accepts a model ID supported by the selected provider.
 
 | Provider | `LLM_PROVIDER` | Model setting and default | API key |
 | --- | --- | --- | --- |

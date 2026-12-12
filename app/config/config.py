@@ -16,7 +16,7 @@ class Settings:
     """Typed application configuration and validation."""
     app_env: str = "development"
     auth_mode: str = "sqlite"
-    jwt_secret: str = ""
+    jwt_secret: str = field(default="", repr=False)
     jwt_issuer: str = "enterprise-document-intelligence-system"
     jwt_audience: str = "edis-api"
     storage_dir: Path | None = None
@@ -26,8 +26,8 @@ class Settings:
     chat_llm_provider: str | None = None
     embedding_provider: str = "huggingface"
     vector_backend: str = "chroma"
-    google_api_key: str = ""
-    groq_api_key: str = ""
+    google_api_key: str = field(default="", repr=False)
+    groq_api_key: str = field(default="", repr=False)
     openai_api_key: str = field(default="", repr=False)
     huggingface_token: str = field(default="", repr=False)
     google_chat_model: str = "gemini-3.5-flash-lite"
@@ -84,7 +84,7 @@ class Settings:
         google_api_key = os.getenv("GOOGLE_API_KEY", "").strip()
         groq_api_key = os.getenv("GROQ_API_KEY", "").strip()
         huggingface_token = (
-            os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACEHUB_API_TOKEN") or ""
+            os.getenv("HF_TOKEN", "").strip() or os.getenv("HUGGINGFACEHUB_API_TOKEN", "")
         ).strip()
         default_llm = cls.llm_provider
         # The fields above are the defaults. Deployments can override them.
@@ -99,7 +99,7 @@ class Settings:
             output_dir=Path(os.getenv("OUTPUT_DIR", str(cls.output_dir))).resolve(),
             llm_provider=os.getenv("LLM_PROVIDER", "").strip().lower() or default_llm,
             chat_llm_provider=(os.getenv("CHAT_LLM_PROVIDER") or "").strip().lower() or None,
-            embedding_provider=os.getenv("EMBEDDING_PROVIDER", cls.embedding_provider).lower(),
+            embedding_provider=os.getenv("EMBEDDING_PROVIDER", "").strip().lower() or cls.embedding_provider,
             vector_backend=os.getenv("VECTOR_BACKEND", cls.vector_backend).lower(),
             google_api_key=google_api_key,
             groq_api_key=groq_api_key,
@@ -170,15 +170,20 @@ class Settings:
             raise ValueError("EMBEDDING_PROVIDER must be google or huggingface")
         if self.vector_backend != "chroma":
             raise ValueError("VECTOR_BACKEND must be chroma")
+        missing = []
         if "google" in (self.llm_provider, self.chat_provider, self.embedding_provider):
             if not self.google_api_key:
-                raise ValueError("GOOGLE_API_KEY required for google models")
+                missing.append("GOOGLE_API_KEY required for google models")
         if "groq" in (self.llm_provider, self.chat_provider) and not self.groq_api_key:
-            raise ValueError("GROQ_API_KEY required for Groq model")
+            missing.append("GROQ_API_KEY required for Groq model")
         if "openai" in (self.llm_provider, self.chat_provider) and not self.openai_api_key:
-            raise ValueError("OPENAI_API_KEY required for OpenAI models")
+            missing.append("OPENAI_API_KEY required for OpenAI models")
         if self.embedding_provider == "huggingface" and not self.huggingface_token:
-            raise ValueError("HF_TOKEN or HUGGINGFACEHUB_API_TOKEN required for Hugging Face inference")
+            missing.append("HF_TOKEN or HUGGINGFACEHUB_API_TOKEN required for Hugging Face inference")
+        if self.retrieval_reranker == "cohere" and not self.cohere_api_key:
+            missing.append("COHERE_API_KEY is required for the Cohere reranker")
+        if missing:
+            raise ValueError("Set credentials in .env or environment variables. " + ". ".join(missing))
         limits = (
             self.max_upload_mb,
             self.max_pages,
@@ -205,8 +210,6 @@ class Settings:
             raise ValueError("RETRIEVAL_CONTEXT_SIZE must be 1 to 12")
         if self.retrieval_reranker not in ("local", "cohere", "none"):
             raise ValueError("RETRIEVAL_RERANKER must be local, cohere or none")
-        if self.retrieval_reranker == "cohere" and not self.cohere_api_key:
-            raise ValueError("COHERE_API_KEY is required for the Cohere reranker")
         if not isfinite(self.model_temperature) or not 0 <= self.model_temperature <= 1 or not 0 <= self.model_max_retries <= 3:
             raise ValueError("Model temperature must be 0 to 1 and model retries 0 to 3")
         if not 1 <= self.chunk_overlap < self.chunk_size:
