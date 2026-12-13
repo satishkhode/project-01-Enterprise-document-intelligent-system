@@ -72,11 +72,16 @@ async function streamRequest(url, body, onEvent) {
     throw error;
   }
 }
-async function waitForJob(jobId) {
+async function waitForJob(jobId, onProgress) {
+  let lastCompleted;
   while (true) {
     const job = await request(`/api/jobs/${jobId}`);
     if (job.status === 'succeeded') return job;
     if (job.status === 'failed') throw new Error(job.detail);
+    if (job.progress && job.progress.completed !== lastCompleted) {
+      lastCompleted = job.progress.completed;
+      onProgress?.(job.progress);
+    }
     await new Promise(resolve => setTimeout(resolve, 1000));
   }
 }
@@ -301,7 +306,14 @@ chatFiles.addEventListener('change', () => {
   const count = chatFiles.files.length;
   if (!count) return;
   clearDatasetSelection();
-  show('knowledge-base-status', `${count} file${count === 1 ? '' : 's'} selected. Enter a name and choose Create.`);
+  const size = Array.from(chatFiles.files).reduce((total, file) => total + file.size, 0) / (1024 * 1024);
+  if (size > 75) {
+    chatFiles.value = '';
+    show('knowledge-base-status', 'Select a smaller batch. The combined limit is 75 MiB.');
+    return;
+  }
+  const sizeLabel = size < 0.1 ? '<0.1' : size.toFixed(1);
+  show('knowledge-base-status', `${count} file${count === 1 ? '' : 's'} selected (${sizeLabel} MiB). Enter a name and choose Create.`);
 });
 $('upload-btn').addEventListener('click', () => chatFiles.click());
 $('dataset-btn').addEventListener('click', async () => {
@@ -410,7 +422,6 @@ function activateSession({ session_id: sessionId, name, history = [], documents 
   renderDocumentLibrary(documents);
   const latestId = history.findLast(turn => conversationIdPattern.test(turn.conversation_id))?.conversation_id;
   startConversation(currentId ?? savedConversationId() ?? latestId);
-  show('chat-intro', 'AI can make mistakes. Verify important information.');
   renderConversation(history.filter(turn => turn.conversation_id === conversationId));
   chatStatus('');
   loadConversations();
@@ -634,7 +645,11 @@ $('knowledge-base-create').addEventListener('click', async () => {
       started = await request('/api/sessions/from-uploads', { method: 'POST', body });
     }
     show('knowledge-base-status', 'Indexing selected files…');
-    const { result } = await waitForJob(started.job_id);
+    const { result } = await waitForJob(started.job_id, ({ completed, total }) => {
+      show('knowledge-base-status', completed === total
+        ? 'Saving documents and preparing search…'
+        : `Indexing documents: ${completed.toLocaleString()} of ${total.toLocaleString()} passages`);
+    });
     clearDatasetSelection();
     chatFiles.value = '';
     $('knowledge-base-name').value = '';
@@ -795,6 +810,18 @@ function scrollChatToBottom() {
   const transcript = $('chat-history');
   transcript.scrollTop = transcript.scrollHeight;
 }
+$('chat-add-documents').addEventListener('click', () => {
+  setSidebarCollapsed(false);
+  const toggle = $('knowledge-base-toggle');
+  if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+  const panel = $('knowledge-base-content');
+  requestAnimationFrame(() => {
+    Promise.allSettled(panel.getAnimations().map(animation => animation.finished)).then(() => {
+      if (sidebarToggle.getAttribute('aria-expanded') === 'true' &&
+          toggle.getAttribute('aria-expanded') === 'true') $('upload-btn').focus();
+    });
+  });
+});
 function renderConversation(history) {
   const transcript = $('chat-history');
   const intro = $('chat-intro');
@@ -805,7 +832,16 @@ function renderConversation(history) {
     transcript.append(bubble);
   }
   intro.hidden = history.length > 0;
-  scrollChatToBottom();
+  if (intro.hidden) {
+    scrollChatToBottom();
+  } else {
+    show('chat-welcome', activeSession ? 'Ask about your documents' : 'Ask a question');
+    show('chat-guidance', activeSession
+      ? 'Ask for a detail or a summary. Open the cited pages to check the answer.'
+      : 'Start a general chat or add documents to get answers with page references.');
+    $('chat-add-documents').hidden = Boolean(activeSession);
+    transcript.scrollTop = 0;
+  }
 }
 function highlightSourceText(text, excerpt) {
   const container = $('source-preview-text');

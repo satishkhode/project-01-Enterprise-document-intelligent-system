@@ -214,11 +214,14 @@ def parse_bytes(filename: str, content: bytes, settings: Settings) -> ParsedDocu
                 if pdf.is_encrypted:
                     raise HTTPException(422, "Password-protected PDFs are not supported.")
                 if len(pdf) > settings.max_pages:
-                    raise HTTPException(status_code=413, detail="Too many PDF pages")
+                    raise HTTPException(413, f"PDF has {len(pdf):,} pages. Maximum: {settings.max_pages:,}.")
                 pages = []
                 extracted_chars = 0
                 for number, page in enumerate(pdf, start=1):
-                    text = (page.get_text("text") or "").strip()
+                    # PDF editors can append replacement text after the page footer.
+                    # Restore visual reading order and trim layout padding.
+                    text = page.get_text("text", sort=True) or ""
+                    text = re.sub(r"[ \t]{2,}", " ", text).strip()
                     extracted_chars += len(text)
                     if extracted_chars > settings.max_extracted_chars:
                         raise HTTPException(413, f"Extracted text exceeds {settings.max_extracted_chars:,} characters")

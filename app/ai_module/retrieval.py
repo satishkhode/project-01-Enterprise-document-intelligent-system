@@ -28,6 +28,7 @@ from app.ai_module.document_ingestion import (
 from app.ai_module.lexical_index import LexicalIndex, reciprocal_rank_fusion
 from app.ai_module.reranking import create_reranker
 from app.services.session_storage import IndexedDocument, SessionManifest, SessionStorage
+from app.services.background_jobs import report_index_progress
 
 logger = get_logger(LOGGER_NAME)
 LOCAL_EMBEDDING_PROFILE = f"huggingface-local-fastembed:{LOCAL_EMBEDDING_MODEL}"
@@ -255,7 +256,7 @@ class IndexService:
             source = session_folder / f"{document_hash}{suffix}"
             if source.is_symlink() or not source.is_file():
                 raise HTTPException(404, "Source preview is not available")
-            settings = self.settings
+            settings = self.settings.knowledge_base_settings
             if manifest.get("dataset_key"):
                 settings = replace(
                     settings,
@@ -347,13 +348,14 @@ class IndexService:
                 )
                 return {"added_documents": 0, "added_chunks": 0, "skipped_duplicates": len(documents)}
 
-            texts = [chunk["text"] for chunk in new_chunks]
+            self._invalidate_search_cache(sid, owner)
             logger.info(
                 "document_embedding_started", message="Generating embeddings for the new document chunks.",
-                documents=len(new_documents), chunks=len(texts), embedding_profile=embedding_profile,
+                documents=len(new_documents), chunks=len(new_chunks), embedding_profile=embedding_profile,
             )
             try:
-                vectors = self._embedder_for(embedding_profile).embed_documents(texts)
+                self._write_vectors(sid, new_chunks, self._embedder_for(embedding_profile),
+                                    reset=not manifest["documents"])
             except HuggingFaceCreditsUnavailable:
                 if manifest["documents"]:
                     raise
@@ -362,17 +364,10 @@ class IndexService:
                     "using_local_huggingface_embeddings",
                     message="The hosted credits are unavailable. Generating embeddings locally with a Hugging Face model.",
                     embedding_profile=embedding_profile,
-                    chunks=len(texts),
+                    chunks=len(new_chunks),
                 )
-                vectors = self.local_embedder.embed_documents(texts)
-            if len(vectors) != len(new_chunks):
-                raise HTTPException(502, "The embedding provider returned a different number of vectors than requested.")
-            logger.info(
-                "document_index_write_started", message="Embeddings are ready. Saving documents and vectors to the search index.",
-                documents=len(new_documents), vectors=len(vectors),
-            )
-            self._invalidate_search_cache(sid, owner)
-            self._write_vectors(sid, new_chunks, vectors, reset=not manifest["documents"])
+                # Discard any hosted batches before starting a new embedding space.
+                self._write_vectors(sid, new_chunks, self.local_embedder, reset=True)
             for document, digest, chunks in parsed_files:
                 filename = f"{digest}{Path(document.filename).suffix.lower()}"
                 self.warehouse.write_bytes(folder / filename, document.content)
@@ -393,8 +388,8 @@ class IndexService:
             )
             return {"added_documents": len(new_documents), "added_chunks": len(new_chunks), "skipped_duplicates": len(documents) - len(new_documents)}
 
-    def _write_vectors(self, sid: str, chunks: list[dict], vectors: list[list[float]], *, reset: bool) -> None:
-        """Writes vectors."""
+    def _write_vectors(self, sid: str, chunks: list[dict], embedder: Embedder, *, reset: bool) -> None:
+        """Embed and persist bounded batches before publishing the manifest."""
         from chromadb.errors import NotFoundError
 
         client = self._client()
@@ -408,12 +403,16 @@ class IndexService:
         collection = client.get_or_create_collection(
             name, embedding_function=None, configuration={"hnsw": {"space": "cosine"}},
         )
-        batch_size = client.get_max_batch_size()
+        batch_size = min(64, client.get_max_batch_size())
+        report_index_progress(0, len(chunks))
         for start in range(0, len(chunks), batch_size):
             batch = chunks[start:start + batch_size]
+            vectors = embedder.embed_documents([chunk["text"] for chunk in batch])
+            if len(vectors) != len(batch):
+                raise HTTPException(502, "The embedding provider returned a different number of vectors than requested.")
             collection.upsert(
                 ids=[chunk["chunk_id"] for chunk in batch],
-                embeddings=vectors[start:start + len(batch)],
+                embeddings=vectors,
                 documents=[chunk["text"] for chunk in batch],
                 metadatas=[
                     {"document": chunk["document"], "page": chunk["page"],
@@ -421,6 +420,7 @@ class IndexService:
                     for chunk in batch
                 ],
             )
+            report_index_progress(start + len(batch), len(chunks))
 
     def search(self, sid: str, owner: str, question: str, k: int | None = None) -> list[dict]:
         """Locks the session index and returns the best matching document passages."""

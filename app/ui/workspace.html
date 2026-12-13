@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=workspace-polish-1" />
+  <link rel="stylesheet" href="/static/styles.css?v=workspace-polish-2" />
   <link rel="stylesheet" href="/static/workspace-account.css?v=free-plan-1" />
 </head>
 <body class="workspace-app">
@@ -189,7 +189,11 @@
                 <button id="new-chat-btn" class="button button-small button-secondary" type="button" disabled>New Chat</button>
             </div>
             <div id="chat-history" class="chat-history" role="log" aria-label="Conversation" tabindex="0">
-                <p id="chat-intro" class="chat-intro">Say hello, or load documents to ask about their contents.</p>
+                <div id="chat-intro" class="chat-intro">
+                  <strong id="chat-welcome">Ask a question</strong>
+                  <p id="chat-guidance">Start a general chat or add documents to get answers with page references.</p>
+                  <button id="chat-add-documents" type="button" class="button button-secondary" aria-controls="knowledge-base-content">Add documents</button>
+                </div>
             </div>
             <form id="chat-form" class="chat-composer">
                 <div class="composer-row">
@@ -450,6 +454,6 @@
   </div>
 
   <script src="/static/workspace-account.js?v=free-plan-1"></script>
-  <script src="/static/app.js?v=workspace-polish-1"></script>
+  <script src="/static/app.js?v=workspace-polish-2"></script>
 </body>
 </html>

@@ -428,6 +428,31 @@ def test_preview_dataset_only_indexes_after_named_creation(build_app, tmp_path, 
         embeddings.embed_documents.assert_called_once()
 
 
+def test_kb_upload_limits_and_progress(build_app, monkeypatch):
+    app = build_app(max_kb_file_mb=1, max_kb_extracted_chars=100, background_job_bytes=1)
+    started, resume = Event(), Event()
+
+    def embed(texts):
+        started.set()
+        assert resume.wait(10)
+        return [[1.0, 0.0] for _ in texts]
+
+    monkeypatch.setattr(app.state.portal.index.embedder, "embed_documents", embed)
+    with TestClient(app) as client:
+        assert signup(client, "alice").status_code == 204
+        sid = client.post("/api/sessions").json()["session_id"]
+        url = f"/api/sessions/{sid}/documents"
+        assert client.post(url, files={"files": ("a.txt", b"x" * (1024**2 + 1))}).status_code == 413
+        response = client.post(url, files={"files": ("a.txt", b"test document")})
+        assert response.status_code == 202
+        try:
+            assert started.wait(10)
+            job = client.get(response.headers["Location"]).json()
+            assert job["progress"] == {"completed": 0, "total": 1}
+        finally:
+            resume.set()
+
+
 def test_named_upload_creates_one_knowledge_base_for_multiple_files(build_app, monkeypatch):
     app = build_app()
     embeddings = Mock()

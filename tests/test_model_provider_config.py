@@ -14,6 +14,21 @@ from app.utils.provider_errors import provider_failure
 
 
 class ModelProviderConfigTests(unittest.TestCase):
+    def test_kb_limits_respect_existing_policy_and_independent_overrides(self):
+        env = {"GROQ_API_KEY": "test", "HF_TOKEN": "test", "MAX_PAGES": "120",
+               "MAX_UPLOAD_MB": "9", "MAX_EXTRACTED_CHARS": "300000"}
+        with patch.dict(os.environ, env, clear=True):
+            limits = Settings.from_env().knowledge_base_settings
+            self.assertEqual((limits.max_pages, limits.max_upload_mb, limits.max_extracted_chars),
+                             (120, 9, 300000))
+            os.environ["MAX_KB_PAGES"] = "800"
+            settings = Settings.from_env()
+            self.assertEqual(settings.knowledge_base_settings.max_pages, 800)
+            self.assertEqual(settings.max_pages, 120)
+            os.environ["MAX_KB_PAGES"] = "0"
+            with self.assertRaisesRegex(ValueError, "Upload limits"):
+                Settings.from_env()
+
     def test_missing_default_credentials_are_reported_together(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(ValueError, "GROQ_API_KEY.*HF_TOKEN"):

@@ -7,11 +7,23 @@ import pytest
 from chromadb.api.models.Collection import Collection
 from fastapi import HTTPException
 
-from app.ai_module.document_ingestion import Page, ParsedDocument
+from app.ai_module.document_ingestion import Page, ParsedDocument, parse_bytes
 from app.ai_module.reranking import CohereReranker
 from app.ai_module.schemas import AskRequest
 from app.config.config import Settings
 from app.services.document_workflows import PortalService
+
+
+def test_pdf_replacement_amount_stays_with_its_label():
+    import fitz
+
+    with fitz.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((40, 70), "Meal allowance INR")
+        page.insert_text((40, 120), "Submit within ten days.")
+        page.insert_text((150, 70), "950")
+        parsed = parse_bytes("updated.pdf", pdf.tobytes(), Settings())
+    assert "Meal allowance INR 950" in parsed.pages[0].text
 
 
 class TestEmbeddings:
@@ -42,6 +54,55 @@ def index(tmp_path, monkeypatch):
     finally:
         if store.path(sid).exists():
             portal.index.delete_session(sid, "owner")
+
+
+def test_kb_rejects_oversize_batch_before_reading():
+    import asyncio
+    from fastapi import UploadFile
+    from io import BytesIO
+    from app.api.routes import read_document_batch
+
+    files = [UploadFile(BytesIO(), size=40 * 1024 * 1024, filename=f"{i}.pdf") for i in range(2)]
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(read_document_batch(files, Settings()))
+    assert exc.value.status_code == 413
+    assert "75 MiB" in exc.value.detail
+
+
+def test_large_upload_uses_bounded_batches_and_preserves_page_numbers(index, monkeypatch):
+    import fitz
+
+    portal, store, sid, chroma = index
+    monkeypatch.setattr(chroma, "get_max_batch_size", lambda: 5000)
+    with fitz.open() as pdf:
+        for number in range(1, 132):
+            pdf.new_page().insert_text((40, 70), f"Report page {number}")
+        raw = pdf.tobytes()
+    with pytest.raises(HTTPException) as exc:
+        parse_bytes("report.pdf", raw, portal.settings)
+    assert exc.value.status_code == 413
+    embedder = portal.index.embedder
+    with patch.object(embedder, "embed_documents", wraps=embedder.embed_documents) as embed:
+        result = portal.ingest_uploads(sid, "owner", [("report.pdf", raw)])
+    assert result["added_chunks"] == 131
+    assert [len(call.args[0]) for call in embed.call_args_list] == [64, 64, 3]
+    digest = sha256(raw).hexdigest()
+    assert portal.index.document_page(sid, "owner", digest, 131)["text"] == "Report page 131"
+    assert portal.ingest_uploads(sid, "owner", [("report.pdf", raw)])["skipped_duplicates"] == 1
+
+
+def test_credit_exhaustion_after_first_batch_rebuilds_locally(index, monkeypatch):
+    from app.ai_module.document_ingestion import HuggingFaceCreditsUnavailable
+    from app.ai_module.retrieval import LOCAL_EMBEDDING_PROFILE
+
+    portal, store, sid, _ = index
+    monkeypatch.setattr(portal.index, "local_embedder", TestEmbeddings(size=3))
+    doc = ParsedDocument("report.pdf", b"pdf", [Page(1, "One"), Page(2, "Two")])
+    with patch.object(portal.index.embedder, "embed_documents",
+                      side_effect=[[[1.0, 1.0]], HuggingFaceCreditsUnavailable()]):
+        assert portal.ingest(sid, "owner", [doc])["added_chunks"] == 2
+    assert store.owned(sid, "owner")["embedding_profile"] == LOCAL_EMBEDDING_PROFILE
+    assert len(portal.index.search(sid, "owner", "One")) == 2
 
 
 def test_failed_first_ingestion_does_not_publish_and_can_rebuild_with_new_embeddings(index):

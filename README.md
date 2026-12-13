@@ -388,11 +388,22 @@ uv pip compile requirements.txt --no-emit-package orjson -o requirements.resolve
 | --- | --- |
 | Chat, upload, dataset indexing, analysis, and comparison | 30 requests per minute and 100 per UTC day for each account |
 | Signup and login | 10 attempts per minute per client IP |
+| Knowledge-base uploads | 50 MiB, 1,000 PDF pages and 5,000,000 extracted characters per file. Up to five files and 75 MiB total per request. |
 | Analysis input | 15 MiB, 150 PDF pages, and 500,000 extracted characters per file |
 | Comparison input | 15 MiB, 100 PDF pages, and 500,000 extracted characters per file |
 | Background processing | Two active or waiting jobs per account |
 | Document chat retrieval | Up to 20 dense and 20 BM25 candidates, cross-encoder reranking, and four final chunks by default |
 | Model options | Temperature `0`, a 30-second timeout, and one SDK retry per model |
+
+For long reports, choose **Add documents** in Chat. Keep the workspace open to
+see how many passages have been indexed. Large files run in the background.
+The service embeds and writes up to 64 passages at a time, then saves sources
+and prepares keyword search. Files and extracted text still occupy memory.
+Use `MAX_KB_FILE_MB`, `MAX_KB_PAGES` and `MAX_KB_EXTRACTED_CHARS` for upload limits.
+If you previously set `MAX_UPLOAD_MB`, `MAX_PAGES` or `MAX_EXTRACTED_CHARS`,
+those remain in effect for both uploads and comparison unless overridden by the
+new knowledge-base variables. Configure your reverse proxy to allow
+the intended upload size plus multipart overhead.
 
 Override the defaults using [.env.example](.env.example). The workspace queues dataset knowledge base creation, larger uploads, analyses, comparisons, and revisions. Direct Analysis and Compare API clients can submit `background=true` as a form field. A queued response returns `202 Accepted` with a `job_id` and a `Location` header. Poll `GET /api/jobs/{job_id}` with the same account to read the result and review ID. Job status lives in the serving process for up to 30 minutes after completion. Keep one app worker for this queue. Completed reports and quotas use persistent storage.
 

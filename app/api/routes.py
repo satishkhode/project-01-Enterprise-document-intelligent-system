@@ -239,7 +239,20 @@ def document_source_page(
 async def read_document_batch(files: list[UploadFile], settings: Settings) -> list[tuple[str, bytes]]:
     if not files or len(files) > settings.max_files_per_request:
         raise HTTPException(status_code=400, detail=f"Upload 1–{settings.max_files_per_request} files")
-    return [await read_upload_bytes(file, settings) for file in files]
+    limits = settings.knowledge_base_settings
+    batch_limit = 75 * 1024 * 1024
+    too_large = "Upload at most 75 MiB per batch. Split the files into smaller batches."
+    if sum(file.size or 0 for file in files) > batch_limit:
+        raise HTTPException(413, too_large)
+    uploads = []
+    total = 0
+    for file in files:
+        name, content = await read_upload_bytes(file, limits)
+        total += len(content)
+        if total > batch_limit:
+            raise HTTPException(413, too_large)
+        uploads.append((name, content))
+    return uploads
 
 
 @router.post("/sessions/from-uploads", status_code=202)

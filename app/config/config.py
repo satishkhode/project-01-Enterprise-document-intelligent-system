@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from math import isfinite
 from pathlib import Path
 
@@ -42,6 +42,9 @@ class Settings:
     max_upload_mb: int = 15
     max_pages: int = 100
     max_extracted_chars: int = 500_000
+    max_kb_file_mb: int = 50
+    max_kb_pages: int = 1000
+    max_kb_extracted_chars: int = 5_000_000
     max_analysis_file_mb: int = 15
     max_analysis_pages: int = 150
     max_analysis_extracted_chars: int = 500_000
@@ -69,6 +72,12 @@ class Settings:
     chunk_size: int = 1600
     chunk_overlap: int = 100
     cors_origins: tuple[str, ...] = ("http://localhost:8080", "http://127.0.0.1:8080")
+
+    @property
+    def knowledge_base_settings(self) -> "Settings":
+        """Apply upload limits only to knowledge-base inputs and source previews."""
+        return replace(self, max_upload_mb=self.max_kb_file_mb, max_pages=self.max_kb_pages,
+                       max_extracted_chars=self.max_kb_extracted_chars)
 
     @property
     def storage_root(self) -> Path:
@@ -120,6 +129,12 @@ class Settings:
             max_upload_mb=int(os.getenv("MAX_UPLOAD_MB", str(cls.max_upload_mb))),
             max_pages=int(os.getenv("MAX_PAGES", str(cls.max_pages))),
             max_extracted_chars=int(os.getenv("MAX_EXTRACTED_CHARS", str(cls.max_extracted_chars))),
+            # Preserve explicit upload policies on existing installations.
+            max_kb_file_mb=int(os.getenv("MAX_KB_FILE_MB", os.getenv("MAX_UPLOAD_MB", str(cls.max_kb_file_mb)))),
+            max_kb_pages=int(os.getenv("MAX_KB_PAGES", os.getenv("MAX_PAGES", str(cls.max_kb_pages)))),
+            max_kb_extracted_chars=int(os.getenv(
+                "MAX_KB_EXTRACTED_CHARS", os.getenv("MAX_EXTRACTED_CHARS", str(cls.max_kb_extracted_chars))
+            )),
             max_analysis_file_mb=int(os.getenv("MAX_ANALYSIS_FILE_MB", str(cls.max_analysis_file_mb))),
             max_analysis_pages=int(os.getenv("MAX_ANALYSIS_PAGES", str(cls.max_analysis_pages))),
             max_analysis_extracted_chars=int(
@@ -199,6 +214,9 @@ class Settings:
             self.max_upload_mb,
             self.max_pages,
             self.max_extracted_chars,
+            self.max_kb_file_mb,
+            self.max_kb_pages,
+            self.max_kb_extracted_chars,
             self.max_analysis_file_mb,
             self.max_analysis_pages,
             self.max_analysis_extracted_chars,

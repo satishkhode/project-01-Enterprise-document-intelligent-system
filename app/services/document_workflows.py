@@ -101,7 +101,8 @@ class PortalService:
 
     def ingest_uploads(self, sid: str, user: str, uploads: list[tuple[str, bytes]]) -> dict:
         """Validates uploaded files and indexes their parsed content."""
-        result = self.ingest(sid, user, [parse_bytes(name, content, self.settings) for name, content in uploads])
+        limits = self.settings.knowledge_base_settings
+        result = self.ingest(sid, user, [parse_bytes(name, content, limits) for name, content in uploads])
         return dict(result, session_id=sid)
 
     def ingest_dataset(self, sid: str, user: str) -> dict:
@@ -123,7 +124,8 @@ class PortalService:
 
     def create_uploaded_knowledge_base(self, user: str, name: str, uploads: list[tuple[str, bytes]]) -> dict:
         """Build a named knowledge base from the selected upload batch."""
-        documents = [parse_bytes(filename, content, self.settings) for filename, content in uploads]
+        limits = self.settings.knowledge_base_settings
+        documents = [parse_bytes(filename, content, limits) for filename, content in uploads]
         return self._create_indexed_knowledge_base(user, name, lambda sid: self.ingest(sid, user, documents))
 
     def _create_indexed_knowledge_base(self, user: str, name: str, index_documents: Callable[[str], dict]) -> dict:

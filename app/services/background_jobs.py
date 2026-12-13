@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextvars import copy_context
+from contextvars import ContextVar, copy_context
 from dataclasses import dataclass
 from threading import Lock
 from time import monotonic
@@ -17,6 +17,14 @@ from app.utils.custom_logger import LOGGER_NAME
 from app.utils.provider_errors import provider_failure
 
 logger = get_logger(LOGGER_NAME)
+_progress = ContextVar[Callable[[int, int], None] | None]("index_progress", default=None)
+
+
+def report_index_progress(completed: int, total: int) -> None:
+    """Update the current job only when indexing runs in a background worker."""
+    callback = _progress.get()
+    if callback is not None:
+        callback(completed, total)
 
 
 @dataclass
@@ -78,6 +86,12 @@ class BackgroundJobs:
         """Runs a submitted job and records its result or failure."""
         with self._lock:
             self._jobs[job_id].status = "running"
+
+        def progress(completed: int, total: int) -> None:
+            with self._lock:
+                self._jobs[job_id].outcome = {"progress": {"completed": completed, "total": total}}
+
+        token = _progress.set(progress)
         try:
             outcome = work()
         except Exception as error:
@@ -102,6 +116,8 @@ class BackgroundJobs:
                 job.status = "succeeded"
                 job.outcome = outcome
                 job.finished_at = monotonic()
+        finally:
+            _progress.reset(token)
 
     def get(self, job_id: str, owner: str) -> dict:
         """Returns a job's status and result when it belongs to the owner."""
