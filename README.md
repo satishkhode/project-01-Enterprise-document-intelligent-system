@@ -287,6 +287,22 @@ Source files include the [document chat graph](app/ai_module/document_chat_graph
 
 The local MiniLM cross-encoder runs on CPU and caches its model under the configured storage root. Its first use can download model weights. If it fails, EDIS logs `reranker_unavailable`, uses the fused ranking, and retries the reranker on a later request. To opt into Cohere, set `RETRIEVAL_RERANKER=cohere` and supply `COHERE_API_KEY`. Cohere receives the query and candidate passages for scoring. [Cohere Rerank API](https://docs.cohere.com/v2/reference/rerank)
 
+### Searching across reports
+
+For a question about two companies, put each company and its metric in its own
+clause. For example, ask “What was Acme's operating margin and how many regional
+offices did Beacon have?” Use distinctive filename prefixes such as
+`Acme_Annual_Report.pdf` and `Beacon_Annual_Report.pdf`. If a prefix identifies
+multiple editions, retrieval keeps the original query instead of guessing an edition.
+
+The search service can run up to four scoped searches and interleave their
+passages within the existing context limit. These requests can take longer than
+a single search. Keep at least one context slot per report. For numerical
+questions the service also looks for metric labels near values and recovers
+year headers from earlier passages on the same PDF page. It uses existing
+indexes without re-embedding. Verify units, year columns and totals against the
+cited page, especially for tables that span pages.
+
 ## Low-level design
 
 - FastAPI routes validate requests and deliver responses. `PortalService` coordinates Analysis and Compare result caching, model execution, and review creation. [API routes](app/api/routes.py) · [PortalService](app/services/document_workflows.py)

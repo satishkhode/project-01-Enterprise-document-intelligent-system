@@ -26,6 +26,9 @@ from app.ai_module.document_ingestion import (
     parse_bytes,
 )
 from app.ai_module.lexical_index import LexicalIndex, reciprocal_rank_fusion
+from app.ai_module.report_search import (
+    metric_pairs, metric_scope, numeric_evidence, report_queries, section_evidence,
+)
 from app.ai_module.reranking import create_reranker
 from app.services.session_storage import IndexedDocument, SessionManifest, SessionStorage
 from app.services.background_jobs import report_index_progress
@@ -459,15 +462,48 @@ class IndexService:
             "retrieval_cache_miss", message="Searching this knowledge base for semantic matches and exact terms.",
             top_k=k,
         )
-        dense = self._search_chroma(sid, manifest, question, self._embedder_for(profile))
         lexical_index = self._sync_lexical(manifest)
-        lexical = lexical_index.search(question, self.settings.retrieval_lexical_candidates)
-        candidates = reciprocal_rank_fusion(dense, lexical)
-        ranked, rerank_status = self._rerank(question, candidates)
-        hits = [{**hit, "score": round(hit["score"], 6)} for hit in ranked[:k]]
+        plans = report_queries(question, manifest["documents"])
+        rankings = []
+        statuses = []
+        has_metrics = False
+        dense_count = lexical_count = candidate_count = 0
+        for query, digest in plans:
+            scoped = manifest if digest is None else {
+                **manifest, "documents": [doc for doc in manifest["documents"] if doc["sha256"] == digest]
+            }
+            dense = self._search_chroma(sid, scoped, query, self._embedder_for(profile))
+            lexical = lexical_index.search(query, self.settings.retrieval_lexical_candidates, digest)
+            pairs = metric_pairs(query, manifest["documents"])
+            evidence = None
+            scope = digest or metric_scope(query, manifest["documents"])
+            if pairs:
+                has_metrics = True
+                evidence = numeric_evidence(query, pairs, lexical_index.metric_rows(pairs, scope))
+            if not evidence:
+                evidence = section_evidence(query, lexical_index, scope)
+            candidates = reciprocal_rank_fusion(dense, lexical, [evidence] if evidence else [])
+            ranked, status = self._rerank(query, candidates)
+            if evidence:
+                # Reserve one slot for a direct match, retaining semantic coverage.
+                match = next(h for h in candidates if h["chunk_id"] == evidence["chunk_id"])
+                ranked = [match] + [h for h in ranked if h["chunk_id"] != match["chunk_id"]]
+            rankings.append(ranked[:k])
+            statuses.append(status)
+            dense_count += len(dense)
+            lexical_count += len(lexical)
+            candidate_count += len(candidates)
+        # Round robin keeps a single large report from occupying the whole context.
+        selected = [ranking[i] for i in range(k) for ranking in rankings if i < len(ranking)][:k]
+        hits = []
+        for hit in selected:
+            if has_metrics:
+                hit = lexical_index.with_table_header(hit)
+            hits.append({**hit, "score": round(hit["score"], 6)})
+        rerank_status = "fallback" if "fallback" in statuses else statuses[0]
         logger.info(
             "hybrid_retrieval_completed", message="Combined semantic and keyword matches and selected context for the answer.",
-            dense_matches=len(dense), keyword_matches=len(lexical), unique_candidates=len(candidates),
+            dense_matches=dense_count, keyword_matches=lexical_count, unique_candidates=candidate_count,
             context_chunks=len(hits), reranker=self.settings.retrieval_reranker, rerank_status=rerank_status,
         )
         if rerank_status != "fallback":

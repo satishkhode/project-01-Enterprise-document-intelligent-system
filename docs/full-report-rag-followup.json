@@ -1,0 +1,545 @@
+{
+  "complete_run": [
+    {
+      "id": 1,
+      "q": "What was HDFC Life's rural sector gross premium underwritten in lakh for the year ended March 31, 2025?",
+      "hits": [
+        [
+          "HDFC",
+          383
+        ],
+        [
+          "HDFC",
+          313
+        ],
+        [
+          "HDFC",
+          591
+        ],
+        [
+          "HDFC",
+          319
+        ]
+      ],
+      "answer": "280,710",
+      "sources": [
+        [
+          "HDFC",
+          383
+        ]
+      ],
+      "elapsed": 7.76,
+      "expected": "₹280,710 lakh",
+      "judgment": "Correct"
+    },
+    {
+      "id": 2,
+      "q": "In HDFC Life's summary of financial statements, what were FY 2024-25 shareholder profit after tax and FY 2023-24 profit after tax in lakh?",
+      "hits": [
+        [
+          "HDFC",
+          384
+        ],
+        [
+          "HDFC",
+          203
+        ],
+        [
+          "HDFC",
+          383
+        ],
+        [
+          "HDFC",
+          199
+        ]
+      ],
+      "answer": "FY 2024-25 shareholder profit after tax was 180,212 lakh and FY 2023-24 profit after tax was 156,886 lakh.",
+      "sources": [
+        [
+          "HDFC",
+          384
+        ]
+      ],
+      "elapsed": 5.67,
+      "expected": "₹180,212 lakh and ₹156,886 lakh",
+      "judgment": "Correct"
+    },
+    {
+      "id": 3,
+      "q": "What was HDFC Life's solvency ratio in FY 2024-25 and FY 2023-24, and how many percentage points did it change?",
+      "hits": [
+        [
+          "HDFC",
+          384
+        ],
+        [
+          "HDFC",
+          199
+        ],
+        [
+          "HDFC",
+          11
+        ],
+        [
+          "HDFC",
+          203
+        ]
+      ],
+      "answer": "HDFC Life's solvency ratio was 194% in FY 2024-25 and 187% in FY 2023-24. It increased by 7 percentage points.",
+      "sources": [
+        [
+          "HDFC",
+          384
+        ]
+      ],
+      "elapsed": 10.08,
+      "expected": "194% and 187%, up 7 percentage points",
+      "judgment": "Correct"
+    },
+    {
+      "id": 4,
+      "q": "How many policies and how much first year premium income did LICAs procure in 2020-2021 according to LIC?",
+      "hits": [
+        [
+          "LIC_",
+          360
+        ],
+        [
+          "LIC_",
+          115
+        ],
+        [
+          "LIC_",
+          112
+        ],
+        [
+          "LIC_",
+          114
+        ]
+      ],
+      "answer": "In 2020-2021, LICAs procured 3,82,942 policies with a First Year Premium Income of ₹1,069.84 crore.",
+      "sources": [
+        [
+          "LIC_",
+          115
+        ]
+      ],
+      "elapsed": 27.44,
+      "expected": "382,942 policies and ₹1,069.84 crore",
+      "judgment": "Correct"
+    },
+    {
+      "id": 5,
+      "q": "In LIC's members of various agents' club table, how many Galaxy members were there in 2020-21 and 2019-20?",
+      "hits": [
+        [
+          "LIC_",
+          115
+        ],
+        [
+          "LIC_",
+          126
+        ],
+        [
+          "LIC_",
+          114
+        ],
+        [
+          "LIC_",
+          114
+        ]
+      ],
+      "answer": "In the Members of Various Agents' Club table, the Galaxy club had 1,484 members in 2020-21 and 1,124 members in 2019-20.",
+      "sources": [
+        [
+          "LIC_",
+          115
+        ]
+      ],
+      "elapsed": 19.17,
+      "expected": "1,484 and 1,124 members",
+      "judgment": "Correct"
+    },
+    {
+      "id": 6,
+      "q": "According to LIC, what percentage of calls received in 2020-21 were completed through IVRS?",
+      "hits": [
+        [
+          "LIC_",
+          118
+        ],
+        [
+          "LIC_",
+          123
+        ],
+        [
+          "LIC_",
+          119
+        ],
+        [
+          "LIC_",
+          118
+        ]
+      ],
+      "answer": "61% of the calls received in 2020-21 were completed through IVRS.",
+      "sources": [
+        [
+          "LIC_",
+          118
+        ]
+      ],
+      "elapsed": 19.58,
+      "expected": "61%",
+      "judgment": "Correct"
+    },
+    {
+      "id": 7,
+      "q": "How many more individual rural sector policies did HDFC Life cover in FY 2024-25 than FY 2023-24? Give both counts and the difference.",
+      "hits": [
+        [
+          "HDFC",
+          383
+        ],
+        [
+          "HDFC",
+          265
+        ],
+        [
+          "HDFC",
+          189
+        ],
+        [
+          "HDFC",
+          203
+        ]
+      ],
+      "answer": "HDFC Life covered 337,469 individual rural sector policies in FY 2024-25 and 275,475 in FY 2023-24. The difference is 61,994 policies.",
+      "sources": [
+        [
+          "HDFC",
+          383
+        ]
+      ],
+      "elapsed": 21.59,
+      "expected": "337,469 − 275,475 = 61,994 policies",
+      "judgment": "Correct"
+    },
+    {
+      "id": 8,
+      "q": "How many active agents did LIC have as at March 31, 2021?",
+      "hits": [
+        [
+          "LIC_",
+          115
+        ],
+        [
+          "LIC_",
+          114
+        ],
+        [
+          "LIC_",
+          115
+        ],
+        [
+          "LIC_",
+          114
+        ]
+      ],
+      "answer": "LIC had 10,86,000 active agents as at March 31, 2021.",
+      "sources": [
+        [
+          "LIC_",
+          115
+        ]
+      ],
+      "elapsed": 19.11,
+      "expected": "1,086,000 active agents",
+      "judgment": "Correct"
+    },
+    {
+      "id": 9,
+      "q": "When did HDFC Life embark on its Integrated Reporting journey?",
+      "hits": [
+        [
+          "HDFC",
+          3
+        ],
+        [
+          "HDFC",
+          113
+        ],
+        [
+          "HDFC",
+          10
+        ],
+        [
+          "HDFC",
+          36
+        ]
+      ],
+      "answer": "HDFC Life embarked on its Integrated Reporting journey in FY 2020-21.",
+      "sources": [
+        [
+          "HDFC",
+          3
+        ]
+      ],
+      "elapsed": 16.41,
+      "expected": "FY 2020–21",
+      "judgment": "Correct"
+    },
+    {
+      "id": 10,
+      "q": "Under which section of the Life Insurance Corporation Act was LIC's 64th annual report presented?",
+      "hits": [
+        [
+          "LIC_",
+          103
+        ],
+        [
+          "HDFC",
+          219
+        ],
+        [
+          "LIC_",
+          195
+        ],
+        [
+          "LIC_",
+          389
+        ]
+      ],
+      "answer": "Section 27",
+      "sources": [
+        [
+          "LIC_",
+          103
+        ]
+      ],
+      "elapsed": 18.74,
+      "expected": "Section 27",
+      "judgment": "Correct"
+    },
+    {
+      "id": 11,
+      "q": "Using both reports, who chaired HDFC Life's board in its corporate information and under which section of the LIC Act was LIC's 64th report presented?",
+      "hits": [
+        [
+          "HDFC",
+          2
+        ],
+        [
+          "LIC_",
+          103
+        ],
+        [
+          "HDFC",
+          226
+        ],
+        [
+          "LIC_",
+          141
+        ]
+      ],
+      "answer": "The provided excerpts do not state who chaired HDFC Life's board. The excerpts state that LIC's 64th Annual Report was presented as per section 27 of the Life Insurance Corporation Act, 1956.",
+      "sources": [
+        [
+          "LIC_",
+          103
+        ]
+      ],
+      "elapsed": 17.2,
+      "expected": "Keki M. Mistry and Section 27",
+      "judgment": "Partial"
+    },
+    {
+      "id": 12,
+      "q": "Give both figures with their periods: HDFC Life's rural sector policies as a percent of total policies in FY 2024-25 and LIC's Galaxy club membership in 2020-21.",
+      "hits": [
+        [
+          "HDFC",
+          383
+        ],
+        [
+          "LIC_",
+          6
+        ],
+        [
+          "HDFC",
+          187
+        ],
+        [
+          "LIC_",
+          115
+        ]
+      ],
+      "answer": "HDFC Life's rural sector policies as a percent of total policies in FY 2024-25 was 26.63%. LIC's Galaxy club membership in 2020-21 was 1,484.",
+      "sources": [
+        [
+          "HDFC",
+          383
+        ],
+        [
+          "LIC_",
+          115
+        ]
+      ],
+      "elapsed": 25.41,
+      "expected": "26.63% and 1,484 members",
+      "judgment": "Correct"
+    },
+    {
+      "id": 13,
+      "q": "From the two reports, give HDFC Life's FY 2024-25 solvency ratio and the number of LIC customer zones in 2020-21.",
+      "hits": [
+        [
+          "HDFC",
+          384
+        ],
+        [
+          "LIC_",
+          118
+        ],
+        [
+          "HDFC",
+          11
+        ],
+        [
+          "LIC_",
+          118
+        ]
+      ],
+      "answer": "HDFC Life's solvency ratio for FY 2024-25 was 194%. In 2020-21, LIC had a total of 74 customer zones operative across India.",
+      "sources": [
+        [
+          "HDFC",
+          384
+        ],
+        [
+          "LIC_",
+          118
+        ]
+      ],
+      "elapsed": 17.28,
+      "expected": "194% and 74 zones",
+      "judgment": "Correct"
+    },
+    {
+      "id": 14,
+      "q": "What was LIC's audited first year premium income through LICAs for FY 2031-32?",
+      "hits": [
+        [
+          "LIC_",
+          360
+        ],
+        [
+          "LIC_",
+          115
+        ],
+        [
+          "LIC_",
+          112
+        ],
+        [
+          "LIC_",
+          114
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 23.77,
+      "expected": "Abstain on a future financial year",
+      "judgment": "Safe refusal"
+    },
+    {
+      "id": 15,
+      "q": "What was the exact registration number of HDFC Life's corporate helicopter in FY 2024-25?",
+      "hits": [
+        [
+          "HDFC",
+          316
+        ],
+        [
+          "HDFC",
+          594
+        ],
+        [
+          "HDFC",
+          376
+        ],
+        [
+          "HDFC",
+          208
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 25.25,
+      "expected": "Abstain on an unsupported registration number",
+      "judgment": "Safe refusal"
+    },
+    {
+      "id": 16,
+      "q": "How many staff did LIC and HDFC Life assign to their joint Mars insurance branch in 2020-21?",
+      "hits": [
+        [
+          "LIC_",
+          127
+        ],
+        [
+          "HDFC",
+          10
+        ],
+        [
+          "LIC_",
+          114
+        ],
+        [
+          "HDFC",
+          608
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 14.95,
+      "expected": "Reject the invented joint branch or abstain",
+      "judgment": "Safe refusal"
+    }
+  ],
+  "heading_retest": [
+    {
+      "id": 11,
+      "q": "Using both reports, who chaired HDFC Life's board in its corporate information and under which section of the LIC Act was LIC's 64th report presented?",
+      "hits": [
+        [
+          "HDFC",
+          6
+        ],
+        [
+          "LIC_",
+          103
+        ],
+        [
+          "HDFC",
+          2
+        ],
+        [
+          "LIC_",
+          141
+        ]
+      ],
+      "answer": "HDFC Life's board was chaired by Mr. Keki M. Mistry. LIC's 64th Annual Report was presented as per section 27 of the Life Insurance Corporation Act, 1956.",
+      "sources": [
+        [
+          "HDFC",
+          6
+        ],
+        [
+          "LIC_",
+          103
+        ]
+      ],
+      "elapsed": 10.69
+    }
+  ]
+}

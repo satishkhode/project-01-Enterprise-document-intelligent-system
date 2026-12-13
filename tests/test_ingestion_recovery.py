@@ -217,6 +217,25 @@ def test_individual_document_deletion_removes_only_its_index_and_files(index):
         assert [hit["document"] for hit in portal.index.search(sid, "owner", "second")] == ["second.txt"]
 
 
+def test_cross_report_retrieval_scopes_both_rankings_and_balances_hits(index):
+    portal, _, sid, _ = index
+    portal.ingest(sid, "owner", [
+        ParsedDocument("Acme_annual.pdf", b"a", [Page(1, "Operating margin 5%"),
+                                                 Page(2, "Operating margin 6%")]),
+        ParsedDocument("Beacon_annual.pdf", b"b", [Page(1, "Net sales 900")]),
+    ])
+    question = "What was Acme's operating margin and what were Beacon's net sales?"
+    with patch.object(portal.index, "_search_chroma", wraps=portal.index._search_chroma) as dense:
+        hits = portal.index.search(sid, "owner", question, k=2)
+        assert [h["document"] for h in hits] == ["Acme_annual.pdf", "Beacon_annual.pdf"]
+        assert [len(call.args[1]["documents"]) for call in dense.call_args_list] == [1, 1]
+        assert portal.index.search(sid, "owner", question, k=2) == hits
+        assert dense.call_count == 2
+    with patch.object(portal.index, "_search_chroma", return_value=[]):
+        # Both terms belong to the opposite report. An unscoped BM25 query would leak them.
+        assert not portal.index.search(sid, "owner", "Acme net sales and Beacon operating margin")
+
+
 def test_hybrid_retrieval_fuses_independent_rankings_before_reranking(index):
     portal, _, sid, _ = index
     passages = ["Background material", "Circular ABC-123 deadline", "Circular ABC-123", "Unrelated passage"]
