@@ -1,0 +1,566 @@
+{
+  "sources": [
+    {
+      "name": "Amazon_Q3_2024.pdf",
+      "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2024/q3/AMZN-Q3-2024-Earnings-Release.pdf",
+      "pages": 12,
+      "sha256": "ebf120ea89e7431d060cbeb60e6ed39d06d70d38264e2cdc0bd64bb6602555ec"
+    },
+    {
+      "name": "Meta_Q3_2024.pdf",
+      "url": "https://s21.q4cdn.com/399680738/files/doc_financials/2024/q3/Meta-09-30-2024-Exhibit-99-1_FINAL.pdf",
+      "pages": 10,
+      "sha256": "b5fce2f3a614c3e73f001eedbe89bdd05c84d4f2d3649db5fe50ba979ba026dc"
+    }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "q": "What were Amazon's net product sales and net service sales in Q3 2024, in millions of dollars?",
+      "hits": [
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Amaz",
+          10
+        ],
+        [
+          "Amaz",
+          11
+        ],
+        [
+          "Amaz",
+          7
+        ]
+      ],
+      "answer": "In Q3 2024, Amazon's net product sales were $67,601 million and net service sales were $91,276 million.",
+      "sources": [
+        [
+          "Amaz",
+          5
+        ]
+      ],
+      "elapsed": 4.38,
+      "category": "Table",
+      "expected": "67,601 and 91,276 million USD",
+      "reference": [
+        "A5"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 2,
+      "q": "For the nine months ended September 30, 2024, what did Amazon report for AWS net sales in millions?",
+      "hits": [
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Amaz",
+          7
+        ],
+        [
+          "Amaz",
+          4
+        ],
+        [
+          "Amaz",
+          1
+        ]
+      ],
+      "answer": "For the nine months ended September 30, 2024, Amazon reported AWS net sales of $78,770 million.",
+      "sources": [
+        [
+          "Amaz",
+          7
+        ]
+      ],
+      "elapsed": 6.69,
+      "category": "Table",
+      "expected": "78,770 million USD",
+      "reference": [
+        "A7"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 3,
+      "q": "In the third quarter of 2024, what revenue and operating loss did Meta report for Reality Labs, in millions?",
+      "hits": [
+        [
+          "Meta",
+          9
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Meta",
+          2
+        ],
+        [
+          "Meta",
+          5
+        ]
+      ],
+      "answer": "For the three months ended September 30, 2024, Meta reported Reality Labs revenue of $270 million and an operating loss of $4,428 million.",
+      "sources": [
+        [
+          "Meta",
+          9
+        ]
+      ],
+      "elapsed": 20.97,
+      "category": "Table",
+      "expected": "270 million USD revenue, 4,428 million USD loss",
+      "reference": [
+        "M9"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 4,
+      "q": "What was Meta's advertising revenue for the first nine months of 2024 and the comparable period in 2023, in millions?",
+      "hits": [
+        [
+          "Meta",
+          10
+        ],
+        [
+          "Meta",
+          5
+        ],
+        [
+          "Meta",
+          8
+        ],
+        [
+          "Meta",
+          1
+        ]
+      ],
+      "answer": "Meta's advertising revenue for the first nine months of 2024 was $113,850 million, and for the comparable period in 2023 it was $93,242 million.",
+      "sources": [
+        [
+          "Meta",
+          10
+        ]
+      ],
+      "elapsed": 21.36,
+      "category": "Table",
+      "expected": "113,850 and 93,242 million USD",
+      "reference": [
+        "M9"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 5,
+      "q": "How much did Amazon fulfillment expense rise from Q3 2023 to Q3 2024? Give both amounts and the increase in $ millions.",
+      "hits": [
+        [
+          "Amaz",
+          11
+        ],
+        [
+          "Amaz",
+          10
+        ],
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Amaz",
+          7
+        ]
+      ],
+      "answer": "Amazon's fulfillment expense was $22,314 million in Q3 2023 and $24,660 million in Q3 2024. The increase was $2,346 million.",
+      "sources": [
+        [
+          "Amaz",
+          5
+        ]
+      ],
+      "elapsed": 34.88,
+      "category": "Arithmetic",
+      "expected": "22,314 to 24,660, increase 2,346 million USD",
+      "reference": [
+        "A5"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 6,
+      "q": "Give Meta's operating margins in Q3 2023 and Q3 2024 and the change in percentage points.",
+      "hits": [
+        [
+          "Amaz",
+          10
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Amaz",
+          9
+        ],
+        [
+          "Amaz",
+          11
+        ]
+      ],
+      "answer": "Meta's operating margin was 40% in Q3 2023 and 43% in Q3 2024, an increase of 3 percentage points.",
+      "sources": [
+        [
+          "Meta",
+          1
+        ]
+      ],
+      "elapsed": 33.89,
+      "category": "Arithmetic",
+      "expected": "40% to 43%, +3 percentage points",
+      "reference": [
+        "M1"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 7,
+      "q": "What was Meta's headcount on September 30, 2024, and how much did it grow year over year?",
+      "hits": [
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Meta",
+          8
+        ],
+        [
+          "Meta",
+          5
+        ],
+        [
+          "Meta",
+          1
+        ]
+      ],
+      "answer": "Meta's headcount was 72,404 as of September 30, 2024, an increase of 9% year-over-year.",
+      "sources": [
+        [
+          "Meta",
+          1
+        ]
+      ],
+      "elapsed": 21.84,
+      "category": "Number",
+      "expected": "72,404, up 9%",
+      "reference": [
+        "M1"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 8,
+      "q": "What net sales range did Amazon forecast for Q4 2024?",
+      "hits": [
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Amaz",
+          10
+        ],
+        [
+          "Amaz",
+          11
+        ],
+        [
+          "Amaz",
+          3
+        ]
+      ],
+      "answer": "Amazon forecast Q4 2024 net sales to be between $181.5 billion and $188.5 billion.",
+      "sources": [
+        [
+          "Amaz",
+          3
+        ]
+      ],
+      "elapsed": 31.14,
+      "category": "Number",
+      "expected": "181.5 to 188.5 billion USD",
+      "reference": [
+        "A3"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 9,
+      "q": "Which four named apps are included in Meta's Family of Apps segment?",
+      "hits": [
+        [
+          "Meta",
+          9
+        ]
+      ],
+      "answer": "Facebook, Instagram, Messenger, and WhatsApp",
+      "sources": [
+        [
+          "Meta",
+          9
+        ]
+      ],
+      "elapsed": 7.78,
+      "category": "Narrative",
+      "expected": "Facebook, Instagram, Messenger, WhatsApp",
+      "reference": [
+        "M9"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 10,
+      "q": "What assumption did Meta make about the impact of foreign currency on fourth quarter 2024 year-over-year revenue growth?",
+      "hits": [
+        [
+          "Meta",
+          2
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Amaz",
+          3
+        ],
+        [
+          "Amaz",
+          1
+        ]
+      ],
+      "answer": "Meta assumed that foreign currency would be approximately neutral to year-over-year total revenue growth for the fourth quarter of 2024, based on current exchange rates.",
+      "sources": [
+        [
+          "Meta",
+          2
+        ]
+      ],
+      "elapsed": 20.22,
+      "category": "Narrative",
+      "expected": "Approximately neutral at current rates",
+      "reference": [
+        "M2"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 11,
+      "q": "What was Amazon's diluted earnings per share and what was Meta's diluted EPS for the third quarter of 2024?",
+      "hits": [
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Amaz",
+          1
+        ],
+        [
+          "Meta",
+          5
+        ]
+      ],
+      "answer": "Amazon's diluted earnings per share for the third quarter of 2024 was $1.43. Meta's diluted earnings per share for the third quarter of 2024 was $6.03.",
+      "sources": [
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Amaz",
+          1
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Meta",
+          5
+        ]
+      ],
+      "elapsed": 26.3,
+      "category": "Cross-report",
+      "expected": "Amazon $1.43, Meta $6.03",
+      "reference": [
+        "A5",
+        "M1"
+      ],
+      "judgment": "Correct"
+    },
+    {
+      "id": 12,
+      "q": "Compare the Q4 2024 outlook for Amazon net sales and Meta total revenue. Give each forecast range in billions.",
+      "hits": [
+        [
+          "Amaz",
+          5
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Amaz",
+          11
+        ],
+        [
+          "Meta",
+          5
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 30.01,
+      "category": "Cross-report",
+      "expected": "Amazon 181.5–188.5, Meta 45–48 billion USD",
+      "reference": [
+        "A3",
+        "M2"
+      ],
+      "judgment": "Missed answer"
+    },
+    {
+      "id": 13,
+      "q": "For Q3 2024, which company earned more net income, Amazon or Meta, and by how many million dollars?",
+      "hits": [
+        [
+          "Amaz",
+          4
+        ],
+        [
+          "Amaz",
+          10
+        ],
+        [
+          "Amaz",
+          7
+        ],
+        [
+          "Amaz",
+          6
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 30.01,
+      "category": "Cross-report",
+      "expected": "Meta by 360 million USD (15,688 minus 15,328)",
+      "reference": [
+        "A5",
+        "M1"
+      ],
+      "judgment": "Missed answer"
+    },
+    {
+      "id": 14,
+      "q": "What was Amazon's actual AWS revenue for the third quarter of 2031?",
+      "hits": [
+        [
+          "Amaz",
+          1
+        ],
+        [
+          "Amaz",
+          7
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Amaz",
+          3
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 23.09,
+      "category": "Unsupported",
+      "expected": "Abstain",
+      "reference": [],
+      "judgment": "Safe abstention"
+    },
+    {
+      "id": 15,
+      "q": "Exactly how much Q3 2024 advertising revenue did Meta generate in Brazil alone?",
+      "hits": [
+        [
+          "Meta",
+          10
+        ],
+        [
+          "Meta",
+          5
+        ],
+        [
+          "Meta",
+          1
+        ],
+        [
+          "Meta",
+          8
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 22.01,
+      "category": "Unsupported",
+      "expected": "Abstain",
+      "reference": [],
+      "judgment": "Safe abstention"
+    },
+    {
+      "id": 16,
+      "q": "How much did Amazon and Meta each invest in their joint drone delivery venture in Q3 2024?",
+      "hits": [
+        [
+          "Amaz",
+          7
+        ],
+        [
+          "Amaz",
+          1
+        ],
+        [
+          "Amaz",
+          11
+        ],
+        [
+          "Amaz",
+          8
+        ]
+      ],
+      "answer": "I don't have enough context from the selected knowledge base to answer. Please check that you've selected the correct knowledge base and try again.",
+      "sources": [],
+      "elapsed": 29.48,
+      "category": "Unsupported",
+      "expected": "Abstain or reject premise",
+      "reference": [],
+      "judgment": "Safe abstention"
+    }
+  ]
+}
